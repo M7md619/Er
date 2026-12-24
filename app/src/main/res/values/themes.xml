@@ -1,0 +1,6 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <style name="Theme.AITrainerStudio" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">#0284C7</item>
+        <item name="colorSecondary">#0F172A</item>
+    </style>
+</resources>
