@@ -14,11 +14,33 @@ import com.aitrainer.studio.databinding.ActivityMainBinding
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import android.graphics.BitmapFactory
+import com.aitrainer.studio.ml.OnDeviceTrainer
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
     private val datasetManager by lazy { DatasetManager(this) }
+    private val trainer by lazy { OnDeviceTrainer(this) }
+
+    private val testImageLauncher = registerForActivityResult(
+        ActivityResultContracts.GetContent()
+    ) { uri: Uri? ->
+        if (uri == null) return@registerForActivityResult
+        runTask("جاري اختبار الصورة على النموذج المدرّب...") {
+            val bitmap = contentResolver.openInputStream(uri)?.use {
+                BitmapFactory.decodeStream(it)
+            } ?: return@runTask "تعذر قراءة الصورة."
+            val pred = trainer.predict(bitmap)
+            bitmap.recycle()
+            if (pred == null) {
+                "النموذج غير مدرّب بعد. اضغط زر (5. ابدأ التدريب الآن) أولاً."
+            } else {
+                val pct = (pred.confidence * 100).toInt()
+                "النتيجة المتوقعة: ${pred.label} (نسبة الثقة: $pct%)"
+            }
+        }
+    }
 
     private val pickImagesLauncher = registerForActivityResult(
         ActivityResultContracts.GetMultipleContents()
@@ -100,6 +122,20 @@ class MainActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
             exportZipLauncher.launch("dataset.zip")
+        }
+        binding.btnTrainNow.setOnClickListener {
+            runTask("جاري التدريب داخل الهاتف...") {
+                trainer.trainOnDataset(datasetManager) { progress, msg ->
+                    lifecycleScope.launch(Dispatchers.Main) {
+                        binding.progressBar.progress = progress
+                        binding.tvLog.text = msg
+                    }
+                }
+            }
+        }
+
+        binding.btnTestImage.setOnClickListener {
+            testImageLauncher.launch("image/*")
         }
 
         updateStats()
