@@ -20,24 +20,19 @@ class DatasetExporter(
         context.contentResolver.openOutputStream(destUri)?.use { out ->
             ZipOutputStream(out).use { zos ->
                 // 1. Add data.yaml
-                val yamlBuilder = StringBuilder()
-                yamlBuilder.append("path: .
-")
-                yamlBuilder.append("train: images/train
-")
-                yamlBuilder.append("val: images/val
-")
-                yamlBuilder.append("test: images/test
-")
-                yamlBuilder.append("names:
-")
-                labels.forEachIndexed { idx, name ->
-                    yamlBuilder.append("  $idx: $name
-")
+                val yamlContent = buildString {
+                    appendLine("path: .")
+                    appendLine("train: images/train")
+                    appendLine("val: images/val")
+                    appendLine("test: images/test")
+                    appendLine("names:")
+                    labels.forEachIndexed { idx, name ->
+                        appendLine("  $idx: $name")
+                    }
                 }
 
                 zos.putNextEntry(ZipEntry("data.yaml"))
-                zos.write(yamlBuilder.toString().toByteArray(Charsets.UTF_8))
+                zos.write(yamlContent.toByteArray(Charsets.UTF_8))
                 zos.closeEntry()
 
                 // 2. Split 70% train / 20% val / 10% test per class
@@ -60,9 +55,9 @@ class DatasetExporter(
 
                         // Full-image bounding box label for YOLO training baseline
                         val txtName = "labels/$split/${label}_${file.nameWithoutExtension}.txt"
+                        val labelLine = "$classIdx 0.5 0.5 1.0 1.0" + System.lineSeparator()
                         zos.putNextEntry(ZipEntry(txtName))
-                        zos.write("$classIdx 0.5 0.5 1.0 1.0
-".toByteArray(Charsets.UTF_8))
+                        zos.write(labelLine.toByteArray(Charsets.UTF_8))
                         zos.closeEntry()
                     }
                 }
