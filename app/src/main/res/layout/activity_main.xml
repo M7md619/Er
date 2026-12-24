@@ -103,6 +103,21 @@
             android:layout_height="54dp"
             android:layout_marginTop="16dp"
             android:text="4. تصدير dataset.zip جاهز للتدريب (.pt / .onnx)" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnTrainNow"
+            android:layout_width="match_parent"
+            android:layout_height="54dp"
+            android:layout_marginTop="12dp"
+            app:backgroundTint="#16A34A"
+            android:text="5. ابدأ التدريب الآن على الداتا سيت (Offline)" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnTestImage"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="54dp"
+            android:layout_marginTop="8dp"
+            android:text="6. اختبار النموذج المدرّب على صورة" />
 
         <ProgressBar
             android:id="@+id/progressBar"
