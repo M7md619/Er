@@ -13,9 +13,9 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Extract ZIP and remove archive
+      - name: Extract ZIP (except workflow) and remove archive
         run: |
-          unzip -o AITrainerStudio-GitHub.zip
+          unzip -o AITrainerStudio-GitHub.zip -x ".github/workflows/build.yml"
           rm AITrainerStudio-GitHub.zip
 
       - name: Commit and push extracted files
